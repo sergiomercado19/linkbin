@@ -1,4 +1,5 @@
-const firebase = require('firebase');
+const firebase = require('firebase/compat/app');
+require('firebase/compat/auth');
 const { admin, db } = require('../utils/admin');
 const { validateLoginData, validateSignupData } = require('../utils/validators');
 const { authError, userError } = require('../utils/errors');
