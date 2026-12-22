@@ -2,7 +2,7 @@ const functions = require('firebase-functions/v1');
 const app = require('express')();
 const cors = require('cors');
 
-const auth = require('./utils/auth');
+const { auth, verifyToken } = require('./utils/auth');
 
 // Enable CORS
 app.use(cors());
@@ -20,9 +20,8 @@ app.put('/boards/:id/links', auth, insertLink);
 app.delete('/boards/:id/links', auth, removeLink);
 
 // Users
-const { loginUser, signupUser, getUser } = require('./apis/users');
-app.post('/login', loginUser);
-app.post('/signup', signupUser);
+const { createUser, getUser } = require('./apis/users');
+app.post('/user', verifyToken, createUser);
 app.get('/user', auth, getUser);
 
 exports.api = functions.https.onRequest(app);

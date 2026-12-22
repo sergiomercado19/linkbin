@@ -18,7 +18,7 @@ function Sidebar() {
   const [isOpen, setOpen] = useState(false);
   
   const handleLogout = () => {
-    if (getSession.token()) {
+    if (getSession.isLoggedIn()) {
       endSession();
     }
   };
@@ -44,7 +44,7 @@ function Sidebar() {
             </ListItem>
 
             {/* My Boards */}
-            {getSession.token() && (
+            {getSession.isLoggedIn() && (
               <ListItem component={Link} to={'/me/boards'} button key="boards" style={{}} >
                 <ListItemIcon> <ListIcon /> </ListItemIcon>
                 <ListItemText primary="My Boards" />
@@ -53,7 +53,7 @@ function Sidebar() {
           </List>
           <Divider />
           <List>
-            {!getSession.token() && (
+            {!getSession.isLoggedIn() && (
               <>
                 {/* Login */}
                 <ListItem component={Link} to={'/login'} button key="login">
@@ -70,7 +70,7 @@ function Sidebar() {
             )}
 
             {/* Logout */}
-            {getSession.token() && (
+            {getSession.isLoggedIn() && (
               <ListItem button key="logout" onClick={handleLogout}>
                 <ListItemIcon> <LogoutIcon /> </ListItemIcon>
                 <ListItemText primary="Logout" />

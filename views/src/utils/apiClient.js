@@ -3,10 +3,10 @@
 // A compilation of modular functions to interact with all
 // the backend API endpoints.
 
-import { getSession } from './session';
+import { getToken } from './session';
 import {
   GET_BOARDS_URL, POST_BOARD_URL, DELETE_BOARD_URL,
-  LINKS_URL, LOGIN_URL, SIGNUP_URL
+  LINKS_URL, USER_URL
 } from './constants';
 
 /////////
@@ -68,35 +68,24 @@ const removeLink = (boardId, linkUrl) => {
   return apiCall(url, client);
 };
 
-///////
-// AUTH
-///////
+////////
+// USERS
+////////
 
-const login = (email, password) => {
-  var headers = new Headers();
-  headers.append('Content-Type', 'application/x-www-form-urlencoded');
-  var body = new URLSearchParams();
-  body.append('email', email);
-  body.append('password', password);
-
-  const url = LOGIN_URL;
-  const client = getClient('POST', headers, body);
-  return apiCall(url, client);
+const getUser = () => {
+  const client = getClient('GET');
+  return apiCall(USER_URL, client);
 };
 
-const signup = (form) => {
+const createUser = (firstName, lastName) => {
   var headers = new Headers();
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
   var body = new URLSearchParams();
-  body.append('firstName', form.firstName);
-  body.append('lastName', form.lastName);
-  body.append('email', form.email);
-  body.append('password', form.password);
-  body.append('confirmPassword', form.confirmPassword);
+  body.append('firstName', firstName);
+  body.append('lastName', lastName);
 
-  const url = SIGNUP_URL;
   const client = getClient('POST', headers, body);
-  return apiCall(url, client);
+  return apiCall(USER_URL, client);
 };
 
 //////////
@@ -104,21 +93,22 @@ const signup = (form) => {
 //////////
 
 const apiCall = async (url, options, convertToJson = true) => {
-  let data = await fetch(url, options);
+  let data = await fetch(url, await options);
   const status = data.status;
   if (convertToJson) data = await data.json();
   return {status, data};
 };
 
-const getClient = (method, header, body, needToken = true) => {
+const getClient = async (method, header, body, needToken = true) => {
   const defaultHeaders = new Headers();
   defaultHeaders.append('Accept', 'application/json');
   defaultHeaders.append('Content-Type', 'application/json');
 
   const headers = header || defaultHeaders;
-  // Get user token from local storage
-  let token = getSession.token();
-  if (needToken) headers.append('Authorization', token);
+  if (needToken) {
+    const token = await getToken();
+    if (token) headers.append('Authorization', `Bearer ${token}`);
+  }
   
   const client = {
     method,
@@ -136,7 +126,7 @@ const apiClient = {
   getLinks,
   insertLink,
   removeLink,
-  login,
-  signup
+  getUser,
+  createUser
 };
 export default apiClient;

@@ -23,20 +23,14 @@ exports.authError = {
   unauth: 'Unauthorized',
   notFound: 'User not found',
   invalidToken: 'Invalid token',
-  wrongCred: 'Wrong credentials',
 };
 
 exports.userError = {
   lookupFail: 'Database failed to lookup user',
-  signupFailAuth: 'Authentication service failed to signup user',
   signupFailDb: 'Database service failed to register user',
   sagaCompFail: 'Failed to compensate saga transaction, user is in inconsistent state',
   takenEmail: 'Email has already been registered',
-  invalidEmail: 'Email is invalid',
-  emptyEmail: 'Email field cannot be empty',
-  emptyPassword: 'Password field cannot be empty',
+  profileExists: 'User profile already exists',
   emptyFirstName: 'FirstName field cannot be empty',
   emptyLastName: 'LastName field cannot be empty',
-  weakPassword: 'Password should be at least 6 characters',
-  diffPasswords: 'Passwords do not match',
 };

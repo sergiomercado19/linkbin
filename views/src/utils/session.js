@@ -1,20 +1,31 @@
 // Session Management
 // 
 // These functions are the foundation of Linkbin's
-// state/session management
+// state/session management. Firebase Authentication keeps the
+// user signed in, while the email is cached for synchronous checks.
+
+import { signOut } from 'firebase/auth';
+import { auth } from './firebase';
 
 export const getSession = { 
-  token: () => localStorage.getItem('AuthToken'),
+  isLoggedIn: () => localStorage.getItem('Email') !== null,
   email: () => localStorage.getItem('Email'),
 };
 
-export const startSession = (token, email) => {
-  localStorage.setItem('AuthToken', `Bearer ${token}`);
+// Returns a fresh ID token for the signed in user, or null if signed out
+export const getToken = async () => {
+  await auth.authStateReady();
+  return auth.currentUser ? auth.currentUser.getIdToken() : null;
+};
+
+export const startSession = (email) => {
   localStorage.setItem('Email', email);
   window.location.reload();
 };
 
-export const endSession = () => {
+export const endSession = async () => {
+  await signOut(auth).catch(console.error);
+  // 'AuthToken' was used by sessions created before Firebase Authentication moved to the frontend
   localStorage.removeItem('AuthToken');
   localStorage.removeItem('Email');
   window.location.reload();

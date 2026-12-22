@@ -152,7 +152,7 @@ function Board() {
             <Typography variant="h6" align="center">
               {"This board looks empty :("}
               <br />
-              {!getSession.token() && "If you own this board, login to start adding links!"}
+              {!getSession.isLoggedIn() && "If you own this board, login to start adding links!"}
             </Typography>
           )}
 

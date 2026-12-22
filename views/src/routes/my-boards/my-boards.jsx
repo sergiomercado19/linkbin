@@ -114,7 +114,7 @@ function MyBoards() {
 
   const classes = useStyles();
 
-  if (!getSession.token()) {
+  if (!getSession.isLoggedIn()) {
     // Make this page unviewable when logged out
     return <Redirect to="/" />
   } else {

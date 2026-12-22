@@ -15,7 +15,10 @@ import {
   Alert
 } from '@material-ui/lab';
 
+import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import apiClient from 'utils/apiClient';
+import { auth } from 'utils/firebase';
+import { getAuthErrorMessage, validateSignupData } from 'utils/auth';
 import { startSession, getSession } from 'utils/session';
 
 function Signup() {
@@ -34,36 +37,46 @@ function Signup() {
     setErrorOpen(false);
   };
 
-  const handleSubmit = (e) => {
+  const showErrors = (errors) => {
+    setErrors(errors);
+    setErrorOpen(true);
+    setLoading(false);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    const form = {
+    const validationErrors = validateSignupData({
       firstName, lastName, email,
       password, confirmPassword
+    });
+    if (validationErrors.length > 0) return showErrors(validationErrors);
+
+    setLoading(true);
+    let userCred;
+    try {
+      userCred = await createUserWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      console.error(error);
+      return showErrors([getAuthErrorMessage(error)]);
     }
-    apiClient.signup(form)
-      .then((res) => {
-        switch (res.status) {
-          case 201:
-            startSession(res.data.token, res.data.email);
-            break;
-          default:
-            setErrors(res.data.errors);
-            setErrorOpen(true);
-            break;
-        };
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.log(error);			
-        // setErrors(error.response.data);
-        setLoading(false);
-      });
+
+    try {
+      const res = await apiClient.createUser(firstName, lastName);
+      if (res.status === 201) return startSession(res.data.email);
+      // The backend deletes the new account when it can't create the profile
+      await signOut(auth);
+      showErrors(res.data.errors);
+    } catch (error) {
+      console.error(error);
+      // Remove the account so the user can try signing up again
+      await userCred.user.delete().catch(console.error);
+      showErrors(['Failed to create your account, please try again']);
+    }
   };
 
   const classes = useStyles();
 
-  if (getSession.token()) {
+  if (getSession.isLoggedIn()) {
     // Make this page unviewable when logged in
     return <Redirect to="/me/boards" />
   } else {

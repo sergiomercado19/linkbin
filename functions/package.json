@@ -16,11 +16,9 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.17.1",
-    "firebase": "^11.10.0",
     "firebase-admin": "^13.10.0",
     "firebase-functions": "^6.6.0",
-    "link-preview-generator": "0.0.4",
-    "validator": "^13.1.1"
+    "link-preview-generator": "0.0.4"
   },
   "devDependencies": {
     "eslint": "^5.12.0",

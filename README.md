@@ -93,7 +93,7 @@ Firebase is a platform developed by Google for creating web applications. It pro
 ### Tech Stack
 
 The backend tech stack consists of:
-- **[Authentication](https://firebase.google.com/products/auth)** - A Firebase service that provides easy sign-in with any platform. For Linkbin, the only sign-in method I have enabled is *email/password*. This component will provide [JWTs](https://jwt.io/) to authenticated users, which will be verified during secured API requests.
+- **[Authentication](https://firebase.google.com/products/auth)** - A Firebase service that provides easy sign-in with any platform. For Linkbin, the only sign-in method I have enabled is *email/password*. Users sign up and log in directly from the frontend, which receives [JWTs](https://jwt.io/) (ID tokens) that are sent with, and verified during, secured API requests.
 - **[Cloud Firestore](https://firebase.google.com/products/firestore)** - A Firebase service that provides a NoSQL document database to easily store, sync, and query data. This database stores 2 collections: *boards* and *users*.
 - **[Cloud Functions](https://firebase.google.com/products/functions)** - A Firebase service that provides a sandbox to write a backend in JavaScript. This component hosts a REST API written in [Express](https://expressjs.com/) that interfaces with the *Cloud Firestore* and *Authentication* services to send data to the frontend.
 - **[link-preview-generator](https://www.npmjs.com/package/link-preview-generator)** - An npm library that uses Puppeteer to create a *link preview* from site metadata defined using, but not limited to, the [Open Graph Protocol](https://ogp.me/).
@@ -107,13 +107,11 @@ The backend code resides in the **functions/** directory of the repository. This
 - **utils/** - Contains various JavaScript helper functions to deal with authentication, validation, error handling and setup.
 - **index.js** - Default configuration file for JavaScript projects. This will eventually replace **.env** for managing JavaScript projects. See [documentation](https://code.visualstudio.com/docs/languages/jsconfig) on how to modify this file.
 
-A `config.js` file located in **utils/** contains a set of variables and keys to configurate the Firebase SDK required for *Authentication*. This step will only need to be done once. Note that this file is not git-tracked so you will need to create it in order to run the backend.
-
-*Note: `config.js` gets imported by **apis/users.js**. Check out that file to see how to initalize the Firebase app with these variables.*
+The backend never handles passwords. It verifies the ID token sent by the frontend (see **utils/auth.js**) and, after a user signs up, creates their profile in the *users* collection (`POST /user`).
 
 ## API Documentation
 
-The API documentation was compiled using [Postman](https://www.postman.com/) and it's hosted at [Linkbin API Documentation](https://documenter.getpostman.com/view/12624229/TVCiSm42). Here you can find a description of all the endpoints and examples of responses to valid and invalid requests. Note that most of them require a *Bearer token*, provided after logging in or signing up.
+The API documentation was compiled using [Postman](https://www.postman.com/) and it's hosted at [Linkbin API Documentation](https://documenter.getpostman.com/view/12624229/TVCiSm42). Here you can find a description of all the endpoints and examples of responses to valid and invalid requests. Note that most of them require a *Bearer token*, which is the Firebase ID token of the signed in user. Signing up and logging in are handled by Firebase Authentication on the frontend, so the documented `/signup` and `/login` endpoints no longer exist: after signing up, the frontend calls `POST /user` with the user's `firstName` and `lastName` to create their profile.
 
 ## Local Development
 
@@ -144,21 +142,12 @@ git clone git@github.com:sergiomercado19/linkbin.git
 
 If you are developing on the frontend, you need to ensure that the `URL` and `API_URL` variables from the **views/src/utils/constants.js** are pointing to your development environment or the live Firebase project.
 
-However, to interact with the *Authentcation* service of Firebase you must configure the `config.js` file located in **functions/utils/**. The contents of this file can be located after navigating to `Project Settings > General` on the project's Firebase dashboard and registering the app. Below is a template for this file:
+However, to interact with the *Authentication* service of Firebase you must create a `.env.local` file in the **views/** directory. The values can be found after navigating to `Project Settings > General` on the project's Firebase dashboard and registering a web app. Note that this file is not git-tracked. Below is a template for this file:
 
-```js
-// config.js
-
-module.exports = {
-  apiKey: "..........",
-  authDomain: "..........",
-  databaseURL: "..........",
-  projectId: "..........",
-  storageBucket: "..........",
-  messagingSenderId: "..........",
-  appId: "..........",
-  measurementId: ".........."
-};
+```script
+REACT_APP_FIREBASE_API_KEY=..........
+REACT_APP_FIREBASE_AUTH_DOMAIN=..........
+REACT_APP_FIREBASE_PROJECT_ID=..........
 ```
 
 ### Installing

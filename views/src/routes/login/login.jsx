@@ -15,7 +15,10 @@ import {
   Alert
 } from '@material-ui/lab';
 
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import apiClient from 'utils/apiClient';
+import { auth } from 'utils/firebase';
+import { getAuthErrorMessage } from 'utils/auth';
 import { startSession, getSession } from 'utils/session';
 
 function Login() {
@@ -31,33 +34,38 @@ function Login() {
     setErrorOpen(false);
   };
 
-  const handleSubmit = (e) => {
+  const showErrors = (errors) => {
+    setErrors(errors);
+    setErrorOpen(true);
+    setLoading(false);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    apiClient.login(email, password)
-      .then((res) => {
-        switch (res.status) {
-          case 200:
-            startSession(res.data.token, res.data.email);
-            break;
-          default:
-            setErrors(res.data.errors);
-            setErrorOpen(true);
-            break;
-        };
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.log(error);			
-        // setErrors(error.response.data);
-        setLoading(false);
-      });
-    
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      console.error(error);
+      return showErrors([getAuthErrorMessage(error)]);
+    }
+
+    try {
+      // Use the email stored in the user's profile, as it's the one that owns their boards
+      const res = await apiClient.getUser();
+      if (res.status === 200) return startSession(res.data.userCredentials.email);
+      await signOut(auth);
+      showErrors(res.data.errors);
+    } catch (error) {
+      console.error(error);
+      await signOut(auth);
+      showErrors(['Failed to log in, please try again']);
+    }
   };
 
   const classes = useStyles();
 
-  if (getSession.token()) {
+  if (getSession.isLoggedIn()) {
     // Make this page unviewable when logged in
     return <Redirect to="/me/boards" />
   } else {
