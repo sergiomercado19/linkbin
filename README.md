@@ -47,7 +47,7 @@ The frontend code resides in the **views/** directory of the repository. This fo
 - **public/** - Contains static assets (e.g. images, icons) that are served as-is.
 - **src/** - Contains React code written in TypeScript. On deployment, this folder is compiled into plain JavaScript by [Vite](https://vite.dev/) so the website can be statically served.
 - **vite.config.ts** - Configuration file for Vite, the frontend's build tool and development server.
-- **tsconfig.json** - TypeScript configuration for the code in **src/**. `yarn typecheck` checks the types, and `yarn build` does so before building. See [documentation](https://www.typescriptlang.org/tsconfig) on how to modify this file.
+- **tsconfig.json** - TypeScript configuration for the code in **src/**. `npm run typecheck` checks the types, and `npm run build` does so before building. See [documentation](https://www.typescriptlang.org/tsconfig) on how to modify this file.
 - **tsconfig.node.json** - TypeScript configuration for **vite.config.ts**, which runs in Node rather than the browser.
 
 *Note: The `paths` field in **tsconfig.json** and the `resolve.alias` field in **vite.config.ts** allow us to import files using their absolute paths from **src/**. This is very useful since our directory tree is fairly deep.*
@@ -136,7 +136,7 @@ Once NodeJS has been downloaded and installed, check by your installation by run
 node --version
 ```
 
-Additionally, [Yarn](https://classic.yarnpkg.com/en/) will be used to run a local server to develop or host the frontend. Find more information on how to install it [here](https://classic.yarnpkg.com/en/docs/install/).
+NodeJS comes with [npm](https://docs.npmjs.com/), which is used to install dependencies and run a local server to develop or host the frontend.
 
 Once that's done, clone the repo.
 
@@ -161,8 +161,8 @@ VITE_FIREBASE_PROJECT_ID=..........
 To run the frontend, from the **views/** directory execute the following commands:
 
 ```script
-yarn install
-yarn start
+npm install
+npm start
 ```
 
 After the last command finishes a browser window should open automatically and take you to a `localhost` URL.

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "vite",
-    "build": "yarn typecheck && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
   },
@@ -29,8 +29,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   },
-  "resolutions": {
-    "@types/react": "^16.14.0"
-  },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "@types/react": "$@types/react"
+  }
 }
