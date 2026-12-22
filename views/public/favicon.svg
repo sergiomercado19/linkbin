@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Linkbin</title>
+  <defs>
+    <linearGradient id="bin" gradientUnits="userSpaceOnUse" x1="107" y1="200" x2="405" y2="360">
+      <stop offset="0" stop-color="#fcd34d"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <g transform="translate(256 262) scale(1.08) translate(-256 -256)" fill="none" stroke-linejoin="round">
+    <path d="M107 200 L150 360 H362 L405 200" stroke="url(#bin)" stroke-width="34" stroke-linecap="round"/>
+    <rect x="218" y="96" width="76" height="320" rx="38" stroke="#0f172a" stroke-width="56"/>
+    <rect x="218" y="96" width="76" height="320" rx="38" stroke="#f8fafc" stroke-width="28"/>
+    <path d="M246 360 H322" stroke="#0f172a" stroke-width="62"/>
+    <path d="M246 360 H336" stroke="url(#bin)" stroke-width="34"/>
+    <circle cx="256" cy="134" r="17" fill="#fbbf24" stroke="#0f172a" stroke-width="7"/>
+  </g>
+</svg>

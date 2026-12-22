@@ -45,7 +45,7 @@ function App(props: RouteComponentProps) {
           <Toolbar>
 
             {/* Logo */}
-            <Avatar variant="rounded" src="/favicon.ico" className={classes.logo} component={Link} to={'/'} />
+            <Avatar variant="rounded" src="/favicon.svg" alt="Linkbin" className={classes.logo} component={Link} to={'/'} />
 
             {/* Title */}
             <Typography variant="h6" noWrap className={classes.title}>

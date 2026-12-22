@@ -19,8 +19,6 @@ export const useStyles = makeStyles((theme) => ({
     zIndex: 10,
   },
   logo: {
-    backgroundColor: grey[300],
-    padding: 4,
     marginRight: 20,
   },
   content: {

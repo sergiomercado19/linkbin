@@ -1,5 +1,5 @@
 {
-  // Typechecks vite.config.ts, which runs in Node rather than the browser
+  // Typechecks the build config files, which run in Node rather than the browser
   "compilerOptions": {
     "noEmit": true,
     "module": "esnext",
@@ -13,5 +13,5 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "pwa-assets.config.ts"]
 }
