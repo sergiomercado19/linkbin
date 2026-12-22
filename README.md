@@ -34,6 +34,7 @@ The frontend is arguably the most important component of Linkbin as it will be i
 
 The frontend tech stack consists of:
 - [React](https://reactjs.org/) - A JavaScript framework that is easy to learn but difficult to master.
+- [TypeScript](https://www.typescriptlang.org/) - A typed superset of JavaScript, used for all the frontend code.
 - [Material-UI](https://material-ui.com/) - A popular React UI framework used to create websites with a Material Design.
 - [React Router](https://reactrouter.com/) - A React library for declarative routing, useful for creating navigational components that render based on the URL.
 
@@ -44,11 +45,12 @@ The frontend tech stack consists of:
 The frontend code resides in the **views/** directory of the repository. This folder contains the following important files:
 - **index.html** - The entry point of the website, where the built React code gets injected.
 - **public/** - Contains static assets (e.g. images, icons) that are served as-is.
-- **src/** - Contains React code. On deployment, this folder is compiled into plain JavaScript by [Vite](https://vite.dev/) so the website can be statically served.
-- **vite.config.mjs** - Configuration file for Vite, the frontend's build tool and development server.
-- **jsconfig.json** - Default configuration file for JavaScript projects. See [documentation](https://code.visualstudio.com/docs/languages/jsconfig) on how to modify this file.
+- **src/** - Contains React code written in TypeScript. On deployment, this folder is compiled into plain JavaScript by [Vite](https://vite.dev/) so the website can be statically served.
+- **vite.config.ts** - Configuration file for Vite, the frontend's build tool and development server.
+- **tsconfig.json** - TypeScript configuration for the code in **src/**. `yarn typecheck` checks the types, and `yarn build` does so before building. See [documentation](https://www.typescriptlang.org/tsconfig) on how to modify this file.
+- **tsconfig.node.json** - TypeScript configuration for **vite.config.ts**, which runs in Node rather than the browser.
 
-*Note: The `baseUrl` field in **jsconfig.json** and the `resolve.alias` field in **vite.config.mjs** allow us to import files using their absolute paths from **src/**. This is very useful since our directory tree is fairly deep.*
+*Note: The `paths` field in **tsconfig.json** and the `resolve.alias` field in **vite.config.ts** allow us to import files using their absolute paths from **src/**. This is very useful since our directory tree is fairly deep.*
 
 Now, looking specifically at the React files in **src/**:
 
@@ -57,6 +59,7 @@ src
 ├── (app)
 ├── components
 │   ├── (board-card)
+│   ├── form-text-field
 │   ├── (input-box)
 │   ├── (link-card)
 │   └── (sidebar)
@@ -68,25 +71,26 @@ src
 │   ├── (not-found)
 │   └── (signup)
 ├── utils
-│   ├── apiClient.js
-│   ├── constants.js
-│   └── session.js
+│   ├── apiClient.ts
+│   ├── auth.ts
+│   ├── constants.ts
+│   ├── firebase.ts
+│   ├── session.ts
+│   └── types.ts
 ├── index.css
-├── index.js
-├── serviceWorker.js
-└── setupTests.js
+└── index.tsx
 ```
 
 Names in brackets represent React component folders containing 3 files:
-- **component-name.jsx** - File containing the functional component.
-- **component-name-style.jsx** - File containing CSS styles defined as a JavaScript object.
-- **index.jsx** - This file simply exports the component declared in *component-name-style.jsx*. Having this file present means that when we import this module we can reference the directory rather than the **.jsx** file. E.g. `routes/home` instead of `routes/home/home.jsx`.
+- **component-name.tsx** - File containing the functional component.
+- **component-name-styles.ts** - File containing CSS styles defined as a JavaScript object.
+- **index.ts** - This file simply exports the component declared in *component-name.tsx*. Having this file present means that when we import this module we can reference the directory rather than the **.tsx** file. E.g. `routes/home` instead of `routes/home/home.tsx`.
 
 Additionally, the folders group components by role:
 - **(app)** - Higher-most React component in the DOM. This *component* is directly injected into `index.html`.
 - **components/** - Contains reusable components that do especific things.
 - **routes/** - Contains non-reusable components that handle a particular *Route*.
-- **utils/** - Contains helper JavaScript functions and variables.
+- **utils/** - Contains helper functions and variables, and the types of the data returned by the API (**types.ts**).
 
 ## Backend-as-a-Service: Firebase
 

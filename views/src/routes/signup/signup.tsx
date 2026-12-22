@@ -23,7 +23,7 @@ import { startSession, getSession } from 'utils/session';
 
 function Signup() {
   const [isLoading, setLoading] = useState(false);
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState<string[]>([]);
   const [isErrorOpen, setErrorOpen] = useState(false);
   
   // Form data
@@ -37,13 +37,13 @@ function Signup() {
     setErrorOpen(false);
   };
 
-  const showErrors = (errors) => {
+  const showErrors = (errors: string[]) => {
     setErrors(errors);
     setErrorOpen(true);
     setLoading(false);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     const validationErrors = validateSignupData({
       firstName, lastName, email,
@@ -62,7 +62,7 @@ function Signup() {
 
     try {
       const res = await apiClient.createUser(firstName, lastName);
-      if (res.status === 201) return startSession(res.data.email);
+      if (res.ok) return startSession(res.data.email);
       // The backend deletes the new account when it can't create the profile
       await signOut(auth);
       showErrors(res.data.errors);
@@ -149,9 +149,9 @@ function Signup() {
             {/* Tail */}
             <Grid container justify="flex-end">
               <Grid item>
-                <Link to="/login" variant="body2" component={LinkStyle}>
+                <LinkStyle component={Link} to="/login" variant="body2">
                   {"Already have an account? Sign in"}
-                </Link>
+                </LinkStyle>
               </Grid>
             </Grid>
           </form>

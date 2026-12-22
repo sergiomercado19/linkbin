@@ -23,7 +23,7 @@ import { startSession, getSession } from 'utils/session';
 
 function Login() {
   const [isLoading, setLoading] = useState(false);
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState<string[]>([]);
   const [isErrorOpen, setErrorOpen] = useState(false);
   
   // Form data
@@ -34,13 +34,13 @@ function Login() {
     setErrorOpen(false);
   };
 
-  const showErrors = (errors) => {
+  const showErrors = (errors: string[]) => {
     setErrors(errors);
     setErrorOpen(true);
     setLoading(false);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
@@ -53,7 +53,7 @@ function Login() {
     try {
       // Use the email stored in the user's profile, as it's the one that owns their boards
       const res = await apiClient.getUser();
-      if (res.status === 200) return startSession(res.data.userCredentials.email);
+      if (res.ok) return startSession(res.data.userCredentials.email);
       await signOut(auth);
       showErrors(res.data.errors);
     } catch (error) {
@@ -108,9 +108,9 @@ function Login() {
             {/* Tail */}
             <Grid container>
               <Grid item>
-                <Link to="/signup" variant="body2" component={LinkStyle}>
+                <LinkStyle component={Link} to="/signup" variant="body2">
                   {"Don't have an account? Sign Up"}
-                </Link>
+                </LinkStyle>
               </Grid>
             </Grid>
           </form>

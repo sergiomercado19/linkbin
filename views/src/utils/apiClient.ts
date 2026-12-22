@@ -8,6 +8,7 @@ import {
   GET_BOARDS_URL, POST_BOARD_URL, DELETE_BOARD_URL,
   LINKS_URL, USER_URL
 } from './constants';
+import type { ApiResponse, Board, BoardWithId, UserCredentials } from './types';
 
 /////////
 // BOARDS
@@ -16,10 +17,10 @@ import {
 const getUserBoards = () => {
   const url = GET_BOARDS_URL();
   const client = getClient('GET');
-  return apiCall(url, client);
+  return apiCall<BoardWithId[]>(url, client);
 };
 
-const newBoard = (boardTitle) => {
+const newBoard = (boardTitle: string) => {
   var headers = new Headers();
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
   var body = new URLSearchParams();
@@ -27,26 +28,26 @@ const newBoard = (boardTitle) => {
 
   const url = POST_BOARD_URL();
   const client = getClient('POST', headers, body);
-  return apiCall(url, client);
+  return apiCall<BoardWithId>(url, client);
 };
 
-const deleteBoard = (boardId) => {
+const deleteBoard = (boardId: string) => {
   const url = DELETE_BOARD_URL(boardId);
   const client = getClient('DELETE');
-  return apiCall(url, client, false);
+  return apiCallNoContent(url, client);
 };
 
 ////////
 // LINKS
 ////////
 
-const getLinks = (boardId) => {
+const getLinks = (boardId: string) => {
   const url = LINKS_URL(boardId);
   const client = getClient('GET', null, null, false);
-  return apiCall(url, client);
+  return apiCall<Board>(url, client);
 };
 
-const insertLink = (boardId, linkUrl) => {
+const insertLink = (boardId: string, linkUrl: string) => {
   var headers = new Headers();
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
   var body = new URLSearchParams();
@@ -54,10 +55,10 @@ const insertLink = (boardId, linkUrl) => {
 
   const url = LINKS_URL(boardId);
   const client = getClient('PUT', headers, body);
-  return apiCall(url, client);
+  return apiCall<Board>(url, client);
 };
 
-const removeLink = (boardId, linkUrl) => {
+const removeLink = (boardId: string, linkUrl: string) => {
   var headers = new Headers();
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
   var body = new URLSearchParams();
@@ -65,7 +66,7 @@ const removeLink = (boardId, linkUrl) => {
 
   const url = LINKS_URL(boardId);
   const client = getClient('DELETE', headers, body);
-  return apiCall(url, client);
+  return apiCall<Board>(url, client);
 };
 
 ////////
@@ -74,10 +75,10 @@ const removeLink = (boardId, linkUrl) => {
 
 const getUser = () => {
   const client = getClient('GET');
-  return apiCall(USER_URL, client);
+  return apiCall<{ userCredentials: UserCredentials }>(USER_URL, client);
 };
 
-const createUser = (firstName, lastName) => {
+const createUser = (firstName: string, lastName: string) => {
   var headers = new Headers();
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
   var body = new URLSearchParams();
@@ -85,21 +86,26 @@ const createUser = (firstName, lastName) => {
   body.append('lastName', lastName);
 
   const client = getClient('POST', headers, body);
-  return apiCall(USER_URL, client);
+  return apiCall<{ email: string }>(USER_URL, client);
 };
 
 //////////
 // HELPERS
 //////////
 
-const apiCall = async (url, options, convertToJson = true) => {
-  let data = await fetch(url, await options);
-  const status = data.status;
-  if (convertToJson) data = await data.json();
-  return {status, data};
+const apiCall = async <T>(url: string, options: Promise<RequestInit>): Promise<ApiResponse<T>> => {
+  const res = await fetch(url, await options);
+  return { ok: res.ok, status: res.status, data: await res.json() };
 };
 
-const getClient = async (method, header, body, needToken = true) => {
+const apiCallNoContent = async (url: string, options: Promise<RequestInit>) => {
+  const res = await fetch(url, await options);
+  return { ok: res.ok, status: res.status };
+};
+
+const getClient = async (
+  method: string, header?: Headers | null, body?: URLSearchParams | null, needToken = true
+): Promise<RequestInit> => {
   const defaultHeaders = new Headers();
   defaultHeaders.append('Accept', 'application/json');
   defaultHeaders.append('Content-Type', 'application/json');
@@ -109,15 +115,13 @@ const getClient = async (method, header, body, needToken = true) => {
     const token = await getToken();
     if (token) headers.append('Authorization', `Bearer ${token}`);
   }
-  
-  const client = {
+
+  return {
     method,
     headers,
     body: body || null
   };
-  return client;
 };
-
 
 const apiClient = {
   getUserBoards,

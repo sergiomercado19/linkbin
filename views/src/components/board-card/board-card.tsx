@@ -12,8 +12,14 @@ import {
 } from '@material-ui/lab';
 
 import { URL } from 'utils/constants';
+import type { BoardWithId } from 'utils/types';
 
-function BoardCard(props) {
+interface BoardCardProps {
+  board: BoardWithId;
+  deleteBoard: (boardId: string) => void;
+}
+
+function BoardCard(props: BoardCardProps) {
   const [isPopupOpen, setPopupOpen] = useState(false);
 
   // Work around to copy a link to the clipboard

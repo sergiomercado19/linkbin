@@ -18,15 +18,17 @@ import LinkCard from 'components/link-card';
 import apiClient from 'utils/apiClient';
 import { getSession, endSession } from 'utils/session';
 import { URL } from 'utils/constants';
+import type { Board as BoardData } from 'utils/types';
 
 function Board() {
-  let { boardId } = useParams();
+  const { boardId } = useParams<{ boardId: string }>();
   const [isLoading, setLoading] = useState(false);
   const [isValid, setIsValid] = useState(true);
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState<string[]>([]);
   const [isErrorOpen, setErrorOpen] = useState(false);
 
-  const [board, setBoard] = useState({links: []});
+  // Only the links are known until the board loads
+  const [board, setBoard] = useState<Partial<BoardData> & Pick<BoardData, 'links'>>({links: []});
 
   // Work around to copy a link to the clipboard
   const copyLink = () => {
@@ -47,19 +49,15 @@ function Board() {
     setLoading(true);
     apiClient.getLinks(boardId)
       .then((res) => {
-        switch (res.status) {
-          case 200:
-            setBoard(res.data);
-            break;
-          case 404:
-            // Redirect to 404 if board not valid
-            if (res.data['errors']) setIsValid(false);
-            break;
-          default:
-            setErrors(res.data.errors);
-            setErrorOpen(true);
-            break;
-        };
+        if (res.ok) {
+          setBoard(res.data);
+        } else if (res.status === 404) {
+          // Redirect to 404 if board not valid
+          if (res.data.errors) setIsValid(false);
+        } else {
+          setErrors(res.data.errors);
+          setErrorOpen(true);
+        }
         setLoading(false);
       })
       .catch((error) => {
@@ -68,24 +66,20 @@ function Board() {
       });
   }, [boardId]); // [boardId] is there to prevent an infinite loading loop
 
-  const insertLink = (linkUrl) => {
+  const insertLink = (linkUrl: string) => {
     setLoading(true);
     apiClient.insertLink(boardId, linkUrl)
       .then((res) => {
-        switch (res.status) {
-          case 200:
-            // Reload board
-            setBoard(res.data);
-            break;
-          case 403:
-            // Unauthorised user
-            endSession();
-            break;
-          default:
-            setErrors(res.data.errors);
-            setErrorOpen(true);
-            break;
-        };
+        if (res.ok) {
+          // Reload board
+          setBoard(res.data);
+        } else if (res.status === 403) {
+          // Unauthorised user
+          endSession();
+        } else {
+          setErrors(res.data.errors);
+          setErrorOpen(true);
+        }
         setLoading(false);
       })
       .catch((error) => {
@@ -94,24 +88,20 @@ function Board() {
       });
   }
 
-  const removeLink = (linkUrl) => {
+  const removeLink = (linkUrl: string) => {
     setLoading(true);
     apiClient.removeLink(boardId, linkUrl)
       .then((res) => {
-        switch (res.status) {
-          case 200:
-            // Reload board
-            setBoard(res.data);
-            break;
-          case 403:
-            // Unauthorised user
-            endSession();
-            break;
-          default:
-            setErrors(res.data.errors);
-            setErrorOpen(true);
-            break;
-        };
+        if (res.ok) {
+          // Reload board
+          setBoard(res.data);
+        } else if (res.status === 403) {
+          // Unauthorised user
+          endSession();
+        } else {
+          setErrors(res.data.errors);
+          setErrorOpen(true);
+        }
         setLoading(false);
       })
       .catch((error) => {
@@ -122,7 +112,8 @@ function Board() {
 
   // Check if this board can be edited by checking
   // if the board owner matches the session email
-  const isEditable = getSession.email() && board.owner === getSession.email();
+  const email = getSession.email();
+  const isEditable = email !== null && board.owner === email;
 
   const classes = useStyles();
 

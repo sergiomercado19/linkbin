@@ -18,7 +18,7 @@ export const getToken = async () => {
   return auth.currentUser ? auth.currentUser.getIdToken() : null;
 };
 
-export const startSession = (email) => {
+export const startSession = (email: string) => {
   localStorage.setItem('Email', email);
   window.location.reload();
 };

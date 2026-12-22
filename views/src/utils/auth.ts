@@ -2,10 +2,19 @@
 //
 // Form validation and user-facing messages for Firebase Authentication errors.
 
+import { FirebaseError } from 'firebase/app';
 import isEmail from 'validator/lib/isEmail';
 import isEmpty from 'validator/lib/isEmpty';
 
-const authErrorMessages = {
+export interface SignupForm {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+const authErrorMessages: Record<string, string> = {
   'auth/invalid-credential': 'Wrong credentials',
   'auth/invalid-login-credentials': 'Wrong credentials',
   'auth/wrong-password': 'Wrong credentials',
@@ -17,11 +26,11 @@ const authErrorMessages = {
   'auth/network-request-failed': 'Network error, please check your connection',
 };
 
-export const getAuthErrorMessage = (error) =>
-  authErrorMessages[error.code] || 'Authentication failed, please try again';
+export const getAuthErrorMessage = (error: unknown) =>
+  (error instanceof FirebaseError && authErrorMessages[error.code]) || 'Authentication failed, please try again';
 
-export const validateSignupData = (data) => {
-  let errors = [];
+export const validateSignupData = (data: SignupForm) => {
+  const errors: string[] = [];
 
   if (isEmpty(data.email.trim()))
     errors.push('Email field cannot be empty');

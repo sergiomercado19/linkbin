@@ -12,10 +12,10 @@ export const API_URL = IN_DEVELOPMENT ? DEVELOP_API_URL : DEPLOY_API_URL;
 
 export const GET_BOARDS_URL = () => `${API_URL}/boards/me`;
 export const POST_BOARD_URL = () => `${API_URL}/boards`;
-export const DELETE_BOARD_URL = (id) => `${API_URL}/boards/${id}`;
-export const LINKS_URL = (id) => `${API_URL}/boards/${id}/links`;
+export const DELETE_BOARD_URL = (id: string) => `${API_URL}/boards/${id}`;
+export const LINKS_URL = (id: string) => `${API_URL}/boards/${id}/links`;
 export const USER_URL = `${API_URL}/user`;
 
 // From: https://stackoverflow.com/questions/52850099/what-is-the-reg-expression-for-firestore-constraints-on-document-ids
 // Regex matches Firestore's auto generated IDs
-export const IS_BOARDID_VALID = (boardId) => /^(?!\.\.?$)(?!.*__.*__)([^/]{20})$/.test(boardId);
+export const IS_BOARDID_VALID = (boardId: string) => /^(?!\.\.?$)(?!.*__.*__)([^/]{20})$/.test(boardId);

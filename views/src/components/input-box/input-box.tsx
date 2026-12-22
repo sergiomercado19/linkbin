@@ -8,13 +8,20 @@ import {
   Add as AddIcon
 } from '@material-ui/icons';
 
-function InputBox(props) {
+interface InputBoxProps {
+  insertLink: (linkUrl: string) => void;
+}
+
+function InputBox(props: InputBoxProps) {
   // Pass the link to parent container
-  const handleSubmit = (e) => {
+  // Paper renders as a <form>, but its types only know about its default <div>
+  const handleSubmit = (e: React.FormEvent<HTMLElement>) => {
     e.preventDefault();
-    if (e.target.url.value !== '') {
-      props.insertLink(e.target.url.value);
-      e.target.url.value = '';
+    const form = e.currentTarget as HTMLFormElement;
+    const input = form.elements.namedItem('url') as HTMLInputElement;
+    if (input.value !== '') {
+      props.insertLink(input.value);
+      input.value = '';
     }
   }
   

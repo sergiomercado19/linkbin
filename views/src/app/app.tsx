@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link, Switch, Route, withRouter } from "react-router-dom";
+import type { RouteComponentProps } from "react-router-dom";
 
 import { useStyles, darkTheme } from './app-styles';
 import {
-  AppBar, Toolbar, Typography, Button, TextField,
+  AppBar, Toolbar, Typography, Button,
   InputAdornment, Avatar, CssBaseline, ThemeProvider
 } from '@material-ui/core';
 import {
@@ -18,14 +19,16 @@ import Signup from 'routes/signup';
 import NotFound from 'routes/not-found';
 
 import Sidebar from 'components/sidebar';
+import FormTextField from 'components/form-text-field';
 
-function App(props) {  
-  const handleSearch = (e) => {
+function App(props: RouteComponentProps) {
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const input = e.currentTarget.elements.namedItem('boardId') as HTMLInputElement;
     // Set boardId for redirect
-    const boardId = e.target.boardId.value;
+    const boardId = input.value;
     // Clear searchbox
-    e.target.boardId.value = '';
+    input.value = '';
     // Redirect
     props.history.push(`/${boardId}`);
   }
@@ -51,7 +54,7 @@ function App(props) {
 
             {/* Searchbar */}
             <div className={classes.search}>
-              <TextField variant="outlined" size="small" name="boardId" placeholder="Lookup board ID" 
+              <FormTextField variant="outlined" size="small" name="boardId" placeholder="Lookup board ID" 
                 onSubmit={handleSearch} component="form" 
                 InputProps={{
                   startAdornment: (

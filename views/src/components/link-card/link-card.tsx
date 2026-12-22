@@ -8,7 +8,15 @@ import {
   Close as CloseIcon, FileCopy as CopyIcon
 } from '@material-ui/icons';
 
-function LinkCard(props) {
+import type { Link } from 'utils/types';
+
+interface LinkCardProps {
+  link: Link;
+  editable: boolean;
+  removeLink: (linkUrl: string) => void;
+}
+
+function LinkCard(props: LinkCardProps) {
   // Work around to copy a link to the clipboard
   const copyLink = () => {
     var dummy = document.createElement("textarea");

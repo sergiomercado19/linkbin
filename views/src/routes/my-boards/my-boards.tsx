@@ -15,10 +15,11 @@ import BoardCard from 'components/board-card';
 
 import apiClient from 'utils/apiClient';
 import { getSession, endSession } from 'utils/session';
+import type { BoardWithId } from 'utils/types';
 
 function MyBoards() {
   const [isLoading, setLoading] = useState(false);
-  const [boards, setBoards] = useState([]);
+  const [boards, setBoards] = useState<BoardWithId[]>([]);
   const [isModalOpen, setModalOpen] = useState(false);
 
   const [title, setTitle] = useState('');
@@ -40,18 +41,14 @@ function MyBoards() {
     setLoading(true);
     apiClient.getUserBoards()
     .then((res) => {
-      switch (res.status) {
-        case 200:
-          setBoards(res.data);
-          break;
-        case 403:
-          // Logout user
-          endSession();
-          break;
-        default:
-          console.log(res);
-          break;
-      };
+      if (res.ok) {
+        setBoards(res.data);
+      } else if (res.status === 403) {
+        // Logout user
+        endSession();
+      } else {
+        console.log(res);
+      }
       setLoading(false);
     })
     .catch((error) => {
@@ -60,23 +57,20 @@ function MyBoards() {
     });
   };
 
-  const newBoard = (boardTitle) => {
+  const newBoard = (boardTitle: string) => {
     setLoading(true);
     apiClient.newBoard(boardTitle)
       .then((res) => {
-        switch (res.status) {
-          case 201:
-            // Add new board to the page
-            setBoards(boards => [res.data, ...boards]);
-            break;
-          case 403:
-            // Logout user
-            endSession();
-            break;
-          default:
-            console.log(res);
-            break;
-        };
+        if (res.ok) {
+          // Add new board to the page
+          const board = res.data;
+          setBoards(boards => [board, ...boards]);
+        } else if (res.status === 403) {
+          // Logout user
+          endSession();
+        } else {
+          console.log(res);
+        }
         handleClose();
         setLoading(false);
       })
@@ -87,23 +81,19 @@ function MyBoards() {
     
   }
 
-  const deleteBoard = (boardId) => {
+  const deleteBoard = (boardId: string) => {
     setLoading(true);
     apiClient.deleteBoard(boardId)
       .then((res) => {
-        switch (res.status) {
-          case 204:
-            // Reload board
-            getPageContent();
-            break;
-          case 403:
-            // Logout user
-            endSession();
-            break;
-          default:
-            console.log(res);
-            break;
-        };
+        if (res.ok) {
+          // Reload board
+          getPageContent();
+        } else if (res.status === 403) {
+          // Logout user
+          endSession();
+        } else {
+          console.log(res);
+        }
         setLoading(true);
       })
       .catch((error) => {

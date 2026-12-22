@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Redirect, Link } from 'react-router-dom';
 
 import { useStyles } from './home-styles';
+import FormTextField from 'components/form-text-field';
 import {
-  Typography, TextField, InputAdornment, Container
+  Typography, InputAdornment, Container
 } from '@material-ui/core';
 import {
   Search as SearchIcon
@@ -12,10 +13,10 @@ import {
 function Home() {
   const [boardId, setBoardId] = useState('');
 
-  const handleSearch = (e) => {
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // Set boardId for redirect
-    setBoardId(e.target.boardId.value);
+    setBoardId((e.currentTarget.elements.namedItem('boardId') as HTMLInputElement).value);
   }
 
   const classes = useStyles();
@@ -37,7 +38,7 @@ function Home() {
 
           {/* Searchbox */}
           {boardId && <Redirect to={`/${boardId}`} />}
-          <TextField variant="outlined" name="boardId" placeholder="Lookup board ID" 
+          <FormTextField variant="outlined" name="boardId" placeholder="Lookup board ID" 
             className={classes.searchbox} onSubmit={handleSearch} component="form"
             InputProps={{
               endAdornment: (
