@@ -42,11 +42,13 @@ The frontend tech stack consists of:
 ### Folder structure
 
 The frontend code resides in the **views/** directory of the repository. This folder contains the following important files:
-- **public/** - Contains the index.html file, where the built React code gets injected.
-- **src/** - Contains React code. On deployment, this folder is compiled into plain JavaScript so the website can be statically served.
-- **jsconfig.json** - Default configuration file for JavaScript projects. This will eventually replace **.env** for managing JavaScript projects. See [documentation](https://code.visualstudio.com/docs/languages/jsconfig) on how to modify this file.
+- **index.html** - The entry point of the website, where the built React code gets injected.
+- **public/** - Contains static assets (e.g. images, icons) that are served as-is.
+- **src/** - Contains React code. On deployment, this folder is compiled into plain JavaScript by [Vite](https://vite.dev/) so the website can be statically served.
+- **vite.config.mjs** - Configuration file for Vite, the frontend's build tool and development server.
+- **jsconfig.json** - Default configuration file for JavaScript projects. See [documentation](https://code.visualstudio.com/docs/languages/jsconfig) on how to modify this file.
 
-*Note: The `baseUrl` field in **jsconfig.json** allows us to import files using their absolute paths from **src/**. This is very useful since our directory tree is fairly deep.*
+*Note: The `baseUrl` field in **jsconfig.json** and the `resolve.alias` field in **vite.config.mjs** allow us to import files using their absolute paths from **src/**. This is very useful since our directory tree is fairly deep.*
 
 Now, looking specifically at the React files in **src/**:
 
@@ -145,9 +147,9 @@ If you are developing on the frontend, you need to ensure that the `URL` and `AP
 However, to interact with the *Authentication* service of Firebase you must create a `.env.local` file in the **views/** directory. The values can be found after navigating to `Project Settings > General` on the project's Firebase dashboard and registering a web app. Note that this file is not git-tracked. Below is a template for this file:
 
 ```script
-REACT_APP_FIREBASE_API_KEY=..........
-REACT_APP_FIREBASE_AUTH_DOMAIN=..........
-REACT_APP_FIREBASE_PROJECT_ID=..........
+VITE_FIREBASE_API_KEY=..........
+VITE_FIREBASE_AUTH_DOMAIN=..........
+VITE_FIREBASE_PROJECT_ID=..........
 ```
 
 ### Installing
